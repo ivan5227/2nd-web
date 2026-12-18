@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model Region {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  slug        String    @unique
+  description String
+  pokemons    Pokemon[]
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model PokemonType {
+  id          String    @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  slug        String    @unique
+  color       String
+  description String
+  pokemonIds  String[]  @db.ObjectId
+  pokemons    Pokemon[] @relation(fields: [pokemonIds], references: [id])
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Pokemon {
+  id          String        @id @default(auto()) @map("_id") @db.ObjectId
+  number      Int           @unique
+  slug        String        @unique
+  name        String
+  description String
+  height      Float
+  weight      Float
+  imageUrl    String
+  regionId    String        @db.ObjectId
+  region      Region        @relation(fields: [regionId], references: [id])
+  typeIds     String[]      @db.ObjectId
+  types       PokemonType[] @relation(fields: [typeIds], references: [id])
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
